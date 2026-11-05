@@ -252,16 +252,19 @@
 				justify-content: center;
 				align-items: center;
 
-				img {
+				img,
+				> svg {
 					width: 100%;
 					max-width: 54rem;
+					height: auto;
 					border-radius: 0.8rem;
 					box-shadow: var(--shadow25);
 					border: 2px solid var(--color-gray);
 					transition: transform 0.3s ease;
 				}
 
-				&:hover img {
+				&:hover img,
+				&:hover > svg {
 					transform: scale(1.02);
 				}
 			}

@@ -1,9 +1,13 @@
 import { AiOutlineSecurityScan as LogoIcon } from "react-icons/ai";
 import { BiSolidAnalyse as AnalyseIcon, BiLogoGithub as GithubIcon } from "react-icons/bi";
 import { BsDiagram3Fill as ArchitectureIcon } from "react-icons/bs";
-import { IoShieldCheckmarkSharp as FullSupportIcon } from "react-icons/io5";
+import {
+	IoShieldCheckmarkSharp as FullSupportIcon,
+	IoShieldHalfSharp as CastSupportIcon
+} from "react-icons/io5";
 import { MdMail as MailIcon, MdHandshake as PartnershipIcon } from "react-icons/md";
 import { RiFilePdf2Fill as PDFIcon } from "react-icons/ri";
+import ArchitectureDiagram from "./ArchitectureDiagram";
 import styles from "./Home.module.css";
 
 function Home() {
@@ -20,13 +24,13 @@ function Home() {
 							MicroSTAMP
 						</h1>
 						<p className={styles.hero_subtitle}>
-							Microservices for System-Theoretic Process Analysis
+							Microservices for STPA &amp; CAST Analysis
 						</p>
 						<p className={styles.hero_description}>
-							A <strong>free</strong> and{" "}
-							<strong>open-source STPA compliant tool</strong> based on a{" "}
-							<strong>microservices</strong> architecture. You can learn more about
-							the project on our GitHub repository or by contacting us via email.
+							A <strong>free</strong> and <strong>open-source</strong> platform for
+							System-Theoretic Process Analysis (<strong>STPA</strong>) and Causal
+							Analysis based on System Theory (<strong>CAST</strong>), built on a
+							modular <strong>microservices</strong> architecture.
 						</p>
 						<div className={styles.hero_buttons}>
 							<a
@@ -69,21 +73,28 @@ function Home() {
 							</p>
 						</div>
 						<div className={styles.feature_card}>
+							<CastSupportIcon className={styles.feature_icon} />
+							<h3>Full CAST Support</h3>
+							<p>
+								Comprehensive support for all 5 CAST steps for retrospective accident
+								investigation, from physical loss modeling to continual improvement
+								programs.
+							</p>
+						</div>
+						<div className={styles.feature_card}>
 							<PDFIcon className={styles.feature_icon} />
 							<h3>Export Analysis (PDF/JSON)</h3>
 							<p>
-								Export complete analyses or specific steps as PDF with embedded
-								navigation hyperlinks, or as JSON for data portability and
-								integration with other tools.
+								Export complete STPA and CAST analyses as structured PDF reports with
+								embedded hyperlinks or as JSON for data portability.
 							</p>
 						</div>
 						<div className={styles.feature_card}>
 							<AnalyseIcon className={styles.feature_icon} />
 							<h3>Example Analyses Included</h3>
 							<p>
-								Pre-loaded with example analyses including the Insulin Pump case
-								study and control structure examples from the STPA Handbook,
-								accessible through the guest account.
+								Pre-loaded with real-world case studies, including the Insulin Pump for
+								STPA and the HANBIT-Nano launch mishap for CAST.
 							</p>
 						</div>
 					</div>
@@ -98,12 +109,12 @@ function Home() {
 					<div className={styles.arch_content}>
 						<div className={styles.arch_text}>
 							<p>
-								The MicroSTAMP architecture is based on independent{" "}
-								<strong>microservices</strong>, each responsible for a specific part
-								of the STPA technique or for supporting the system infrastructure.
-								This design promotes{" "}
-								<strong>scalability, reusability, and easy integration</strong> with
-								other STPA tools.
+								The MicroSTAMP architecture uses independent{" "}
+								<strong>microservices</strong> for <strong>STPA</strong> and{" "}
+								<strong>CAST</strong> techniques. The{" "}
+								<strong>Safety Control Structure</strong> microservice (Step 2) is
+								seamlessly shared between both methodologies, promoting high component{" "}
+								<strong>reusability and scalability</strong>.
 							</p>
 							<p>
 								The key components of the architecture include the unified
@@ -111,14 +122,11 @@ function Home() {
 								<strong>API Gateway</strong> for routing requests, an{" "}
 								<strong>Authorization Server</strong> for authentication, a{" "}
 								<strong>Service Registry</strong> for discovery, and the dedicated{" "}
-								<strong>STPA Microservices</strong>.
+								<strong>STPA and CAST Microservices</strong>.
 							</p>
 						</div>
 						<div className={styles.arch_image}>
-							<img
-								src="/assets/microstamp_architecture.png"
-								alt="MicroSTAMP Architecture"
-							/>
+							<ArchitectureDiagram />
 						</div>
 					</div>
 				</section>
