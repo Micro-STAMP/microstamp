@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { BiGridAlt, BiArrowBack, BiDownload, BiLinkAlt } from 'react-icons/bi';
 
-import { generateCastReportPdf, PdfRef } from '@utils/castReportPdf';
+import { generateCastReportPdf, PdfRef, SYSTEMIC_FACTOR_BADGE } from '@utils/castReportPdf';
 import { IRecommendationReadDto } from '@interfaces/CAST/IStep5/IRecommendation';
 
 import { getByAnalysisId as getSystemDescriptions } from '@http/CAST/Step1/SystemDescription';
@@ -18,6 +18,9 @@ import { getByAnalysisId as getCacs } from '@http/CAST/Step3/ControlActionContri
 import { getByAnalysisId as getSystemicFactors } from '@http/CAST/Step4/SystemicFactors';
 import { getByAnalysisId as getRecommendations } from '@http/CAST/Step5/Recommendations';
 import { getByAnalysisId as getQuestionsRaised } from '@http/CAST/QuestionsRaised';
+import { getSystemBoundaryImages } from '@http/CAST/Step1/SystemBoundaryImage';
+import { getControlStructureImages } from '@http/Step2/ControlStructureImage';
+import { getAnalysis } from '@http/Analyses';
 
 import { icaTypeToSelectOption } from '@interfaces/CAST/IStep3/IControlActionContribution';
 import { systemicFactorCategoryLabel } from '@interfaces/CAST/IStep4/ISystemicFactor';
@@ -112,6 +115,19 @@ export default function CastReport(_: Props) {
         queryKey: ['questions-raised', analysisId],
         queryFn: () => getQuestionsRaised(analysisId)
     });
+    // Same query keys as the Step 1 / Step 2 image forms, so the cache is shared.
+    const boundaryImagesQuery = useQuery({
+        queryKey: ['system-boundary-images', analysisId],
+        queryFn: () => getSystemBoundaryImages(analysisId)
+    });
+    const structureImagesQuery = useQuery({
+        queryKey: ['analysis-images', analysisId],
+        queryFn: () => getControlStructureImages(analysisId)
+    });
+    const analysisQuery = useQuery({
+        queryKey: ['cast-report-analysis', analysisId],
+        queryFn: () => getAnalysis(analysisId)
+    });
 
     const isLoading = systemDescriptionsQuery.isLoading
         || accidentLossEventsQuery.isLoading
@@ -123,7 +139,9 @@ export default function CastReport(_: Props) {
         || cacsQuery.isLoading
         || systemicFactorsQuery.isLoading
         || recommendationsQuery.isLoading
-        || questionsRaisedQuery.isLoading;
+        || questionsRaisedQuery.isLoading
+        || boundaryImagesQuery.isLoading
+        || structureImagesQuery.isLoading;
 
     const cacs = cacsQuery.data || [];
     const systemicFactors = systemicFactorsQuery.data || [];
@@ -150,6 +168,8 @@ export default function CastReport(_: Props) {
     const handleDownloadPdf = async () => {
         setIsGeneratingPdf(true);
         try {
+            const boundaryImages = boundaryImagesQuery.data || [];
+            const structureImages = structureImagesQuery.data || [];
             const hazards = castHazardsQuery.data || [];
             const violatedConstraints = violatedConstraintsQuery.data || [];
             const components = componentsQuery.data || [];
@@ -196,14 +216,28 @@ export default function CastReport(_: Props) {
                 .filter(r => (r.systemicFactorIds || []).includes(systemicFactorId))
                 .map(recommendationRef);
 
-            generateCastReportPdf({
+            await generateCastReportPdf({
                 analysisId,
-                executiveSummary,
+                analysisName: analysisQuery.data?.name,
+                logoUrl: '/assets/microstamp_logo.png',
+                parts: [
+                {
+                title: 'Executive Summary',
+                sections: [{
+                    title: 'Executive Summary',
+                    emptyLabel: 'No executive summary provided. It can be written on the report page before exporting.',
+                    items: executiveSummary.trim() ? [{ paragraphs: [executiveSummary] }] : []
+                }]
+                },
+                {
+                step: 1,
+                title: 'Assemble Basic Information',
                 sections: [
                     {
                         title: 'System & System Boundary',
                         editUrl: editUrl(`/analyses/${analysisId}/cast/step1`),
-                        emptyLabel: 'No system description registered yet.',
+                        emptyLabel: 'No system description or boundary diagram registered yet.',
+                        images: boundaryImages.map(img => ({ src: img.base64, caption: `System Boundary Diagram — ${img.name}` })),
                         items: (systemDescriptionsQuery.data || []).map(item => ({
                             paragraphs: item.generalDescription ? [item.generalDescription] : [],
                             fields: [
@@ -262,7 +296,11 @@ export default function CastReport(_: Props) {
                         emptyLabel: 'No timeline events registered yet.',
                         items: (timelineEventsQuery.data || []).map(item => ({
                             code: item.code,
+                            title: item.timeLabel,
                             paragraphs: [item.eventDescription],
+                            images: item.imageBase64
+                                ? [{ src: item.imageBase64, caption: `${item.code}${item.timeLabel ? ` (${item.timeLabel})` : ''} — ${truncate(item.eventDescription, 90)}` }]
+                                : [],
                             fields: (item.questions ?? []).length > 0 ? [{ label: 'Questions Raised', value: numberedText(item.questions) }] : []
                         }))
                     },
@@ -289,10 +327,17 @@ export default function CastReport(_: Props) {
                             ].filter((field): field is { label: string; value: string } => field !== null)
                         }))
                     },
+                ]
+                },
+                {
+                step: 2,
+                title: 'Model the Safety Control Structure',
+                sections: [
                     {
                         title: 'Safety Control Structure',
                         editUrl: editUrl(`/analyses/${analysisId}/cast/step2`),
-                        emptyLabel: 'No components modeled yet.',
+                        emptyLabel: 'No components or control structure diagram registered yet.',
+                        images: structureImages.map(img => ({ src: img.base64, caption: `Safety Control Structure Diagram — ${img.name}` })),
                         items: components.map(item => ({
                             anchor: item.id,
                             code: item.code,
@@ -312,6 +357,12 @@ export default function CastReport(_: Props) {
                             referencedBy: usagesByComponent(item.id)
                         }))
                     },
+                ]
+                },
+                {
+                step: 3,
+                title: 'Analyze Each Component in the Loss',
+                sections: [
                     {
                         title: 'Control Action Contribution (CAC)',
                         editUrl: editUrl(`/analyses/${analysisId}/cast/step3`),
@@ -336,6 +387,12 @@ export default function CastReport(_: Props) {
                             ].filter((field): field is { label: string; value: string; target?: string } => field !== null)
                         }))
                     },
+                ]
+                },
+                {
+                step: 4,
+                title: 'Identify Control Structure Flaws',
+                sections: [
                     {
                         title: 'Control Structure Flaws (Systemic Factors)',
                         editUrl: editUrl(`/analyses/${analysisId}/cast/step4`),
@@ -343,12 +400,19 @@ export default function CastReport(_: Props) {
                         items: systemicFactors.map(item => ({
                             anchor: item.id,
                             code: systemicFactorCategoryLabel(item),
+                            badgeTone: SYSTEMIC_FACTOR_BADGE,
                             bookmark: `${systemicFactorCategoryLabel(item)} — ${truncate(item.description, 50)}`,
                             paragraphs: [item.description],
                             links: [{ label: 'Control Action Contributions', refs: (item.controlActionContributionIds || []).map(cacRef) }],
                             referencedBy: recommendationsBySystemicFactor(item.id)
                         }))
                     },
+                ]
+                },
+                {
+                step: 5,
+                title: 'Create an Improvement Program',
+                sections: [
                     {
                         title: 'Recommendations',
                         editUrl: editUrl(`/analyses/${analysisId}/cast/step5`),
@@ -392,6 +456,11 @@ export default function CastReport(_: Props) {
                             ]
                         }))
                     },
+                ]
+                },
+                {
+                title: 'Questions Raised',
+                sections: [
                     {
                         title: 'Questions Raised',
                         editUrl: editUrl(`/analyses/${analysisId}/cast/step1`),
@@ -403,6 +472,8 @@ export default function CastReport(_: Props) {
                                 .map(q => `${q.code}: ${q.question}`)
                         }))
                     }
+                ]
+                }
                 ]
             });
         } catch (err) {
