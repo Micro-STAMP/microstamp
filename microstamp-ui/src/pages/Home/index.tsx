@@ -94,7 +94,8 @@ function Home() {
 							<h3>Example Analyses Included</h3>
 							<p>
 								Pre-loaded with real-world case studies, including the Insulin Pump for
-								STPA and the HANBIT-Nano launch mishap for CAST.
+								STPA and the Shell Moerdijk chemical plant explosion from the CAST
+								Handbook.
 							</p>
 						</div>
 					</div>
