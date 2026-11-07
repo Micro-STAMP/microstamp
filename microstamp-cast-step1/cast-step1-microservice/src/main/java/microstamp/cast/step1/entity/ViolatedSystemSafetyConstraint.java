@@ -31,6 +31,7 @@ public class ViolatedSystemSafetyConstraint implements Serializable {
     @JdbcTypeCode(Types.VARCHAR)
     private UUID id;
 
+    @Column(nullable = false)
     private String code;
 
     private String name;
