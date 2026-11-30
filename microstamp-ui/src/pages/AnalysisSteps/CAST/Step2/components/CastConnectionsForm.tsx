@@ -16,7 +16,7 @@ import CastItemActions from '@components/CastItemActions';
 import { useCastConfirm } from '@components/CastConfirm';
 import Select from '@components/FormField/Select';
 import TraceabilityPreviewModal from '@components/Modal/ModalTraceability/TraceabilityPreviewModal';
-import { nextCode } from '@utils/castCodes';
+import { nextCode, sortByCode } from '@utils/castCodes';
 import { cleanList } from '@utils/castList';
 import styles from '../../Step1/CastStepOne.module.css';
 
@@ -42,12 +42,12 @@ export default function CastConnectionsForm({ analysisId }: Props) {
 
     const { data: availableComponents, isLoading: loadingComps } = useQuery({
         queryKey: ['analysis-components', analysisId],
-        queryFn: () => getComponents(analysisId)
+        queryFn: () => getComponents(analysisId).then(sortByCode)
     });
 
     const { data: connections, isLoading: loadingConns } = useQuery({
         queryKey: ['analysis-connections', analysisId],
-        queryFn: () => getConnections(analysisId)
+        queryFn: () => getConnections(analysisId).then(sortByCode)
     });
 
     const [form, setForm] = useState(EMPTY_FORM);
@@ -110,6 +110,12 @@ export default function CastConnectionsForm({ analysisId }: Props) {
     const getComponent = (id: string) => availableComponents?.find(c => c.id === id) || null;
     const getComponentName = (id: string) => getComponent(id)?.name || 'Unknown';
     const connectionType = (conn: IConnectionReadDto) => conn.interactions?.[0]?.interactionType ?? IInteractionType.CONTROL_ACTION;
+
+    const changeType = (type: IInteractionType) => {
+        const isAutomaticCode = new RegExp(`^${codePrefix(form.type)}-\\d+$`, 'i').test(code.trim());
+        const originalCode = editingConnection && connectionType(editingConnection) === type ? editingConnection.code : '';
+        setForm({ ...form, type, code: isAutomaticCode ? originalCode : form.code });
+    };
 
     const startEdit = (conn: IConnectionReadDto) => {
         setEditingConnection(conn);
@@ -215,7 +221,7 @@ export default function CastConnectionsForm({ analysisId }: Props) {
                                     label="Type"
                                     options={interactionTypeOptions}
                                     value={interactionTypeOptions.find(o => o.value === form.type) || null}
-                                    onChange={opt => setForm({ ...form, type: (opt?.value as IInteractionType) ?? IInteractionType.CONTROL_ACTION })}
+                                    onChange={opt => changeType((opt?.value as IInteractionType) ?? IInteractionType.CONTROL_ACTION)}
                                     required
                                 />
                             </div>
