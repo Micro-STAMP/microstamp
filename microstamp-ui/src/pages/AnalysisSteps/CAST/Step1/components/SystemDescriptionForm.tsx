@@ -3,6 +3,7 @@ import { BiSave } from 'react-icons/bi';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getByAnalysisId, createSystemDescription, updateSystemDescription } from '@http/CAST/Step1/SystemDescription';
+import { getAnalysis } from '@http/Analyses';
 import CastSection from '@components/CastSection';
 import CastTextarea from '@components/CastTextarea';
 import styles from '../CastStepOne.module.css';
@@ -18,6 +19,11 @@ export default function SystemDescriptionForm({ analysisId }: Props) {
     });
     const currentSD = data?.[0];
 
+    const { data: analysis } = useQuery({
+        queryKey: ['analysis-display', analysisId],
+        queryFn: () => getAnalysis(analysisId)
+    });
+
     const [form, setForm] = useState({ description: '', analysisBoundary: '', generalDescription: '' });
 
     useEffect(() => {
@@ -27,8 +33,14 @@ export default function SystemDescriptionForm({ analysisId }: Props) {
                 analysisBoundary: currentSD.analysisBoundary || '',
                 generalDescription: currentSD.generalDescription || ''
             });
+        } else if (analysis && !isLoading) {
+            setForm(prev => ({
+                ...prev,
+                analysisBoundary: prev.analysisBoundary || analysis.name,
+                generalDescription: prev.generalDescription || analysis.description.replace(/^\[CAST\] /, '')
+            }));
         }
-    }, [currentSD]);
+    }, [currentSD, analysis, isLoading]);
 
     const { mutateAsync: save, isPending } = useMutation({
         mutationFn: async () => {
