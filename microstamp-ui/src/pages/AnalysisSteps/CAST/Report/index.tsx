@@ -1,3 +1,4 @@
+import { sortByCode } from '@utils/castCodes';
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -97,7 +98,8 @@ export default function CastReport(_: Props) {
     });
     const componentsQuery = useQuery({
         queryKey: ['cast-report-components', analysisId],
-        queryFn: () => getComponents(analysisId)
+        queryFn: () => getComponents(analysisId).then(components =>
+            sortByCode(components).map(c => ({ ...c, responsibilities: sortByCode(c.responsibilities) })))
     });
     const cacsQuery = useQuery({
         queryKey: ['control-action-contributions', analysisId],

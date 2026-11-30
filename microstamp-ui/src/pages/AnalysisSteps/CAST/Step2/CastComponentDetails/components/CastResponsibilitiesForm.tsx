@@ -15,7 +15,7 @@ import LinkBadge from '@components/LinkBadge';
 import TraceabilityPreviewModal from '@components/Modal/ModalTraceability/TraceabilityPreviewModal';
 import { IResponsibilityReadDto } from '@interfaces/IStep2';
 import { IViolatedSystemSafetyConstraintReadDto } from '@interfaces/CAST/IViolatedSystemSafetyConstraint';
-import { nextCode } from '@utils/castCodes';
+import { nextCode, sortByCode } from '@utils/castCodes';
 import styles from '../../../Step1/CastStepOne.module.css';
 
 interface Props { componentId: string; analysisId: string; }
@@ -33,12 +33,12 @@ export default function CastResponsibilitiesForm({ componentId, analysisId }: Pr
 
     const { data: responsibilities } = useQuery({
         queryKey: ['component-responsibilities', componentId],
-        queryFn: () => getResponsibilities(componentId)
+        queryFn: () => getResponsibilities(componentId).then(sortByCode)
     });
 
     const { data: components } = useQuery({
         queryKey: ['analysis-components', analysisId],
-        queryFn: () => getComponents(analysisId)
+        queryFn: () => getComponents(analysisId).then(sortByCode)
     });
 
     const { data: constraints } = useQuery({

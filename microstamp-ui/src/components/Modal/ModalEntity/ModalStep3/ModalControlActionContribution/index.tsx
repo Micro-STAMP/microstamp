@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { getResponsibilities } from "@http/Step2/Responsibilities";
 import CastTextarea from "@components/CastTextarea";
 import CastListInput from "@components/CastListInput";
-import { nextCode } from "@utils/castCodes";
+import { nextCode, sortByCode } from "@utils/castCodes";
 import { cleanList } from "@utils/castList";
 import styles from "./ModalControlActionContribution.module.css";
 
@@ -58,7 +58,7 @@ export default function ModalControlActionContribution({
 
     const { data: responsibilities, isLoading: isLoadingResponsibilities } = useQuery({
         queryKey: ['component-responsibilities', form.componentId],
-        queryFn: () => getResponsibilities(form.componentId),
+        queryFn: () => getResponsibilities(form.componentId).then(sortByCode),
         enabled: !!form.componentId
     });
 

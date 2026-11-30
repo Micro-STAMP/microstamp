@@ -1,3 +1,4 @@
+import { sortByCode } from '@utils/castCodes';
 import { useState } from 'react';
 import { BiTrash, BiPencil, BiMicrochip, BiQuestionMark, BiShow } from 'react-icons/bi';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -49,7 +50,7 @@ export default function ControlActionContributionsSection({ analysisId }: Props)
 
     const { data: components, isLoading: isLoadingComponents } = useQuery({
         queryKey: ['analysis-components', analysisId],
-        queryFn: () => getComponents(analysisId)
+        queryFn: () => getComponents(analysisId).then(sortByCode)
     });
 
     const componentOptions = components ? componentsToSelectOptions(components) : [];
@@ -61,7 +62,7 @@ export default function ControlActionContributionsSection({ analysisId }: Props)
 
     const { data: previewResponsibilities } = useQuery({
         queryKey: ['component-responsibilities', previewCac?.componentId],
-        queryFn: () => getResponsibilities(previewCac!.componentId),
+        queryFn: () => getResponsibilities(previewCac!.componentId).then(sortByCode),
         enabled: !!previewCac?.componentId
     });
 

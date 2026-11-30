@@ -1,3 +1,4 @@
+import { sortByCode } from '@utils/castCodes';
 import { useState } from 'react';
 import { BiTrash, BiPencil, BiLinkAlt, BiUserCheck, BiShow, BiCalendar } from 'react-icons/bi';
 import { useNavigate } from 'react-router-dom';
@@ -54,7 +55,7 @@ export default function RecommendationsSection({ analysisId }: Props) {
 
     const { data: components, isLoading: isLoadingComponents } = useQuery({
         queryKey: ['analysis-components', analysisId],
-        queryFn: () => getComponents(analysisId)
+        queryFn: () => getComponents(analysisId).then(sortByCode)
     });
 
     const componentOptions = components ? componentsToSelectOptions(components) : [];

@@ -1,3 +1,4 @@
+import { sortByCode } from '@utils/castCodes';
 
 import { BiRightArrowAlt, BiTrash } from 'react-icons/bi';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -35,7 +36,7 @@ export default function CastComponentConnections({ componentId }: Props) {
                 <div style={{ color: 'var(--color-muted-text)', padding: '10px' }}>Loading interfaces...</div>
             ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    {deps?.connections.map((conn: any) => {
+                    {sortByCode(deps?.connections).map((conn: any) => {
                         const isSource = conn.source.id === componentId;
 
                         return (

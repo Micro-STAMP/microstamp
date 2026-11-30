@@ -11,7 +11,7 @@ import CastSection from '@components/CastSection';
 import CastListInput from '@components/CastListInput';
 import CastItemActions from '@components/CastItemActions';
 import { useCastConfirm } from '@components/CastConfirm';
-import { nextCode } from '@utils/castCodes';
+import { nextCode, sortByCode } from '@utils/castCodes';
 import { cleanList } from '@utils/castList';
 import styles from '../../../Step1/CastStepOne.module.css';
 
@@ -29,12 +29,12 @@ export default function CastVariablesForm({ componentId, analysisId }: Props) {
 
     const { data: variables } = useQuery({
         queryKey: ['component-variables', componentId],
-        queryFn: () => getVariablesByComponentId(componentId)
+        queryFn: () => getVariablesByComponentId(componentId).then(sortByCode)
     });
 
     const { data: components } = useQuery({
         queryKey: ['analysis-components', analysisId],
-        queryFn: () => getComponents(analysisId)
+        queryFn: () => getComponents(analysisId).then(sortByCode)
     });
 
     const allVariableCodes = [

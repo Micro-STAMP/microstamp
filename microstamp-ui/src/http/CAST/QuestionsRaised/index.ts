@@ -1,3 +1,4 @@
+import { sortByCode } from "@utils/castCodes";
 import { http } from "@http/AxiosConfig";
 import { castRequestError } from "@utils/castHttpError";
 import {
@@ -11,7 +12,7 @@ const ENDPOINT = "cast-step1/cast/questions-raised";
 const getByAnalysisId = async (analysisId: string) => {
     try {
         const res = await http.get<IQuestionRaisedReadDto[]>(`${ENDPOINT}/analysis/${analysisId}`);
-        return res.data;
+        return sortByCode(res.data);
     } catch (err) {
         console.error(err);
         throw err;

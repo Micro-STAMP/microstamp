@@ -11,7 +11,7 @@ import CastSection from '@components/CastSection';
 import CastItemActions from '@components/CastItemActions';
 import { useCastConfirm } from '@components/CastConfirm';
 import Select from '@components/FormField/Select';
-import { nextCode } from '@utils/castCodes';
+import { nextCode, sortByCode } from '@utils/castCodes';
 import styles from '../../Step1/CastStepOne.module.css';
 
 interface Props { analysisId: string; }
@@ -25,7 +25,7 @@ export default function CastComponentsForm({ analysisId }: Props) {
 
     const { data: components, isLoading } = useQuery({
         queryKey: ['analysis-components', analysisId],
-        queryFn: () => getComponents(analysisId)
+        queryFn: () => getComponents(analysisId).then(sortByCode)
     });
 
     const [form, setForm] = useState(EMPTY_FORM);
