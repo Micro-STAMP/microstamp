@@ -14,7 +14,10 @@ export default function CastNextStepButton({ analysisId, to, label }: Props) {
     return (
         <div className={styles.nextStepBar}>
             <button
-                onClick={() => navigate(`/analyses/${analysisId}/cast/${to}`)}
+                onClick={() => {
+                    navigate(`/analyses/${analysisId}/cast/${to}`);
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                }}
                 className={styles.btnNextStep}
             >
                 Proceed to {label} <BiRightArrowAlt size={18} />
