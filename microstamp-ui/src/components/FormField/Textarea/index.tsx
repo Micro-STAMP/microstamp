@@ -6,9 +6,10 @@ interface TextareaProps {
 	onChange: (value: string) => void;
 	required?: boolean;
 	rows?: number;
+	maxLength?: number;
 }
 
-function Textarea({ label, value, onChange, required = false, rows = 4 }: TextareaProps) {
+function Textarea({ label, value, onChange, required = false, rows = 4, maxLength }: TextareaProps) {
 	const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
 		onChange(e.target.value);
 	};
@@ -23,8 +24,12 @@ function Textarea({ label, value, onChange, required = false, rows = 4 }: Textar
 				spellCheck={true}
 				autoComplete="off"
 				rows={rows}
+				maxLength={maxLength}
 			/>
 			<span className={styles.name}>{label}:</span>
+			{maxLength !== undefined && (
+				<span className={styles.counter}>{value.length} / {maxLength}</span>
+			)}
 		</label>
 	);
 }

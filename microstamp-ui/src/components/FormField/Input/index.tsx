@@ -6,8 +6,9 @@ interface InputProps {
 	onChange: (value: string) => void;
 	required?: boolean;
 	type?: React.HTMLInputTypeAttribute;
+	maxLength?: number;
 }
-function Input({ label, value, onChange, required = false, type = "text" }: InputProps) {
+function Input({ label, value, onChange, required = false, type = "text", maxLength }: InputProps) {
 	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		onChange(e.target.value);
 	};
@@ -20,6 +21,7 @@ function Input({ label, value, onChange, required = false, type = "text" }: Inpu
 				type={type}
 				value={value}
 				onChange={handleInputChange}
+				maxLength={maxLength}
 			/>
 			<span className={styles.name}>{label}:</span>
 		</label>

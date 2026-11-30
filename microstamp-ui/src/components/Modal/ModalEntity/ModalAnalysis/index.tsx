@@ -8,9 +8,13 @@ import {
     ModalProps
 } from "@components/Modal/Templates";
 import { IAnalysisFormData, IAnalysisReadDto } from "@interfaces/IAnalysis";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BiCheckDouble as CheckIcon, BiUndo as ReturnIcon, BiErrorAlt, BiTargetLock } from "react-icons/bi";
 import { toast } from "sonner";
+
+const NAME_MAX_LENGTH = 255;
+const DESCRIPTION_MAX_LENGTH = 1000;
+const CAST_PREFIX_LENGTH = "[CAST] ".length;
 
 interface IAnalysisFormExt extends IAnalysisFormData {
     type?: "STPA" | "CAST";
@@ -36,12 +40,29 @@ function ModalAnalysis({
     const [analysisData, setAnalysisData] = useState<IAnalysisFormExt>({
         name: analysis?.name || "",
         description: analysis?.description || "",
-        type: analysis?.type || "STPA" 
+        type: analysis?.type || "STPA"
     });
+
+    useEffect(() => {
+        if (!open) return;
+        setAnalysisData({
+            name: analysis?.name || "",
+            description: analysis?.description || "",
+            type: analysis?.type || "STPA"
+        });
+    }, [open, analysis?.id]);
+
+    const descriptionMaxLength = analysisData.type === "CAST"
+        ? DESCRIPTION_MAX_LENGTH - CAST_PREFIX_LENGTH
+        : DESCRIPTION_MAX_LENGTH;
 
     const handleSubmitAnalysis = async () => {
         if (!analysisData.name || !analysisData.description) {
             toast.warning("A required field is empty.");
+            return;
+        }
+        if (analysisData.description.length > descriptionMaxLength) {
+            toast.warning(`The description must have at most ${descriptionMaxLength} characters.`);
             return;
         }
         await onSubmit(analysisData);
@@ -57,7 +78,8 @@ function ModalAnalysis({
         <ModalContainer open={open}>
             <ModalHeader onClose={onClose} title={title} />
             <ModalInputs>
-                
+
+                {!analysis && (
                 <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
                     <div 
                         onClick={() => setAnalysisData({ ...analysisData, type: "STPA" })}
@@ -91,12 +113,14 @@ function ModalAnalysis({
                         </div>
                     </div>
                 </div>
+                )}
 
                 <Input
                     label="Name"
                     value={analysisData.name}
                     onChange={(value: string) => setAnalysisData({ ...analysisData, name: value })}
                     required
+                    maxLength={NAME_MAX_LENGTH}
                 />
                 <Textarea
                     label="Description"
@@ -105,6 +129,7 @@ function ModalAnalysis({
                         setAnalysisData({ ...analysisData, description: value })
                     }
                     required
+                    maxLength={descriptionMaxLength}
                 />
             </ModalInputs>
             <ModalButtons>

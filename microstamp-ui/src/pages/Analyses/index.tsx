@@ -1,8 +1,8 @@
 import { ModalAnalysis } from "@components/Modal/ModalEntity";
 import NoResultsMessage from "@components/NoResultsMessage";
 import { useAuth } from "@hooks/useAuth";
-import { createAnalysis, getAnalyses, deleteAnalysis } from "@http/Analyses";
-import { IAnalysisInsertDto, IAnalysisReadDto } from "@interfaces/IAnalysis";
+import { createAnalysis, getAnalyses, deleteAnalysis, updateAnalysis } from "@http/Analyses";
+import { IAnalysisFormData, IAnalysisInsertDto, IAnalysisReadDto, IAnalysisUpdateDto } from "@interfaces/IAnalysis";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
@@ -65,6 +65,26 @@ function Analyses() {
         };
 
         await requestCreateAnalysis({ ...analysis, type: analysisData.type } as any);
+    };
+
+    const [editingAnalysis, setEditingAnalysis] = useState<IAnalysisExt | null>(null);
+
+    const { mutateAsync: requestUpdateAnalysis, isPending: isUpdating } = useMutation({
+        mutationFn: ({ id, dto }: { id: string; dto: IAnalysisUpdateDto }) => updateAnalysis(id, dto),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["user-analyses"] });
+            queryClient.invalidateQueries({ queryKey: ["analysis-display"] });
+            toast.success("Analysis updated.");
+        },
+        onError: err => toast.error(err.message)
+    });
+
+    const handleUpdateAnalysis = async (analysisData: IAnalysisFormData) => {
+        if (!editingAnalysis) return;
+        const description = editingAnalysis.type === "CAST"
+            ? `[CAST] ${analysisData.description}`
+            : analysisData.description;
+        await requestUpdateAnalysis({ id: editingAnalysis.id, dto: { name: analysisData.name, description } });
     };
 
     const handleDelete = async (id: string) => {
@@ -149,7 +169,7 @@ function Analyses() {
                                     navigate(`/analyses/${analysis.id}`);
                                 }
                             }}
-                            onEdit={() => alert(`Vamos editar a análise: ${analysis.name}`)}
+                            onEdit={() => setEditingAnalysis(analysis)}
                             onDelete={() => handleDelete(analysis.id)}
                         />
                     ))}
@@ -165,6 +185,16 @@ function Analyses() {
                 isLoading={isPending}
                 title="New Analysis"
                 btnText="Create"
+            />
+
+            <ModalAnalysis
+                open={!!editingAnalysis}
+                onClose={() => setEditingAnalysis(null)}
+                onSubmit={handleUpdateAnalysis}
+                isLoading={isUpdating}
+                analysis={editingAnalysis ?? undefined}
+                title="Update Analysis"
+                btnText="Update"
             />
         </div>
     );

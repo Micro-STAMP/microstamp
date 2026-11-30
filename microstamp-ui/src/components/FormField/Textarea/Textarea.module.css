@@ -11,6 +11,12 @@
 		order: -1;
 	}
 
+	.counter {
+		align-self: flex-end;
+		color: var(--color-muted-text);
+		font-size: 1.2rem;
+	}
+
 	.textarea {
 		background-color: var(--color-dark);
 		padding: 1.2rem;

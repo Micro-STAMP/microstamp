@@ -45,7 +45,7 @@ function AnalysisDisplay({
 		}
 	});
 	const handleUpdateAnalysis = async (analysisData: IAnalysisFormData) => {
-		const analysis: IAnalysisUpdateDto = { ...analysisData };
+		const analysis: IAnalysisUpdateDto = { name: analysisData.name, description: analysisData.description };
 		await requestUpdateAnalysis(analysis);
 	};
 
