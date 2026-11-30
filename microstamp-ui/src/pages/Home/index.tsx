@@ -249,6 +249,14 @@ function Home() {
 							{
 								name: "Thiago Franco de Carvalho Dias",
 								url: "https://github.com/ThiagoFranco0202"
+							},
+							{
+								name: "Nycole Paulino",
+								url: "https://github.com/NycolePaulino"
+							},
+							{
+								name: "Gean Marques",
+								url: "https://github.com/Gean-M"
 							}
 						].map((dev, index) => (
 							<a key={index} href={dev.url} target="_blank" rel="noopener noreferrer">
