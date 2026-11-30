@@ -62,10 +62,7 @@ public class UnsafeControlAction {
 
         String source = controlAction.connection().source().name();
         String typeAndCA = generateTypeAndControlActionTo(controlAction.name(), to);
-
-        UUID componentId = controlAction.connection().source().id();
-
-        String context = generateContextString(step2Proxy, componentId);
+        String context = generateContextString(step2Proxy);
 
         if (to.equals("constraint")) {
             String newTerm = this.type == UCAType.NOT_PROVIDED ? " must " : " must not ";
@@ -91,9 +88,8 @@ public class UnsafeControlAction {
         };
     }
 
-    public String generateContextString(Step2Proxy step2, UUID componentId) {
-        List<VariableReadDto> variables = step2.getVariablesByComponentId(componentId);
-
+    public String generateContextString(Step2Proxy step2) {
+        List<VariableReadDto> variables = step2.getAllVariables();
         List<UUID> contextStatesIds = stateAssociations.stream()
                 .map(UnsafeControlActionState::getStateId)
                 .toList();
