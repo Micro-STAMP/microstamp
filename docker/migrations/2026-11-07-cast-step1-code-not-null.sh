@@ -8,7 +8,11 @@ SCHEMA="${SCHEMA:-cast_step1}"
 TABLES="cast_accident_loss_events cast_hazards cast_violated_system_safety_constraints cast_timeline_events cast_physical_loss_analyses"
 
 export MYSQL_PWD="$DB_PASS"
-MYSQL=(mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" --batch --skip-column-names)
+MYSQL=(mysql_clean)
+
+mysql_clean() {
+    mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" --batch --skip-column-names "$@" | tr -d '\r'
+}
 
 table_list=$(printf "'%s'," $TABLES)
 table_list="${table_list%,}"

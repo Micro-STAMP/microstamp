@@ -7,7 +7,11 @@ DB_PASS="${DB_PASS:-123456}"
 SCHEMAS="${SCHEMAS:-cast_step3 cast_step4 cast_step5 step2}"
 
 export MYSQL_PWD="$DB_PASS"
-MYSQL=(mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" --batch --skip-column-names)
+MYSQL=(mysql_clean)
+
+mysql_clean() {
+    mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" --batch --skip-column-names "$@" | tr -d '\r'
+}
 
 schema_list=$(printf "'%s'," $SCHEMAS)
 schema_list="${schema_list%,}"
