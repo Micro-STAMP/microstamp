@@ -35,3 +35,4 @@ build/
 .DS_Store
 
 microstamp-ui/node/
+node_modules/
