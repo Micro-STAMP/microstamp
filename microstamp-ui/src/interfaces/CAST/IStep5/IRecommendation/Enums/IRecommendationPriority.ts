@@ -13,8 +13,8 @@ export { IRecommendationPriority };
 
 const recommendationPrioritySelectOptions: SelectOption[] = [
 	{ label: "Immediate", value: IRecommendationPriority.IMMEDIATE },
-	{ label: "Short-Term Fix", value: IRecommendationPriority.SHORT_TERM },
-	{ label: "Long-Term Structural Change", value: IRecommendationPriority.LONG_TERM }
+	{ label: "Short-Term", value: IRecommendationPriority.SHORT_TERM },
+	{ label: "Long-Term", value: IRecommendationPriority.LONG_TERM }
 ];
 
 export { recommendationPrioritySelectOptions };
