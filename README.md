@@ -1,6 +1,6 @@
 # <img src="assets/images/microstamp-logo.png?raw=true" alt="MicroSTAMP Logo"  width="55%" style="min-width: 272px;">
 
-**_Microservices for STPA (System-Theoretic Process Analysis)_**
+**_Microservices for STPA (System-Theoretic Process Analysis) and CAST (Causal Analysis based on System Theory)_**
 
 <br>
 
@@ -11,9 +11,11 @@
 
 ## Description
 
-This repository contains the source code for **MicroSTAMP**, a free and open-source **STPA** compliant tool based on a **microservices architecture**.
+This repository contains the source code for **MicroSTAMP**, a free and open-source **STPA** and **CAST** compliant tool based on a **microservices architecture**.
 
 **MicroSTAMP** currently supports all four steps of STPA, including two different approaches for Step 4: the Handbook Approach, which follows the standard definition from the [STPA Handbook](https://psas.scripts.mit.edu/home/get_file.php?name=STPA_Handbook.pdf), and the Formal Approach, based on [Formally Developing Loss Scenarios](https://youtu.be/hp-KBjIBmrI?si=anK9-GYa8eFk1_2C), which introduces a formalized method for identifying loss scenarios.
+
+**MicroSTAMP** also supports **CAST** (Causal Analysis based on System Theory), following the [CAST Handbook](http://sunnyday.mit.edu/CAST-Handbook.pdf): Assemble Basic Information, Model the Safety Control Structure, Analyze Each Component in the Loss, Identify Control Structure Flaws, and Create an Improvement Program. The Safety Control Structure step is shared by STPA and CAST.
 
 Beyond step support, MicroSTAMP integrates a unified front-end to access all services, offers preloaded example analyses, and enables PDF export for each step with embedded navigation hyperlinks. Its microservices-based architecture also provides scalability, service discovery, and secure access through OAuth2 and OpenID.
 
@@ -33,7 +35,7 @@ Beyond step support, MicroSTAMP integrates a unified front-end to access all ser
 ## Architecture Overview
 
 <figure>
-    <img src="assets/images/microstamp_architecture.png?raw=true" alt="MicroSTAMP Architecture">
+    <img src="assets/images/microstamp_architecture_stpa_cast.png?raw=true" alt="MicroSTAMP Architecture">
     <figcaption><strong>Figure: MicroSTAMP architecture.</strong></figcaption>
 </figure>
 
@@ -51,6 +53,12 @@ The MicroSTAMP architecture is based on independent **microservices**, each resp
     -   Step 3 — Identify Unsafe Control Actions (Context Table + Rule-based approach)
     -   Step 4 — Identify Loss Scenarios (Handbook)
     -   Step 4 — Identify Loss Scenarios (Formal Approach)
+-   **CAST Step Microservices**: microservices for the CAST steps; each has its own database (Step 2 reuses the STPA Step 2 microservice):
+    -   Step 1 — Assemble Basic Information
+    -   Step 2 — Model the Safety Control Structure (shared with STPA)
+    -   Step 3 — Analyze Each Component in the Loss
+    -   Step 4 — Identify Control Structure Flaws
+    -   Step 5 — Create an Improvement Program
 
 ### Ports
 
@@ -61,6 +69,10 @@ The MicroSTAMP architecture is based on independent **microservices**, each resp
 | microstamp-step3                | 8103 |
 | microstamp-step4                | 8104 |
 | microstamp-step4-new            | 8105 |
+| microstamp-cast-step1           | 8106 |
+| microstamp-cast-step3           | 8107 |
+| microstamp-cast-step4           | 8108 |
+| microstamp-cast-step5           | 8109 |
 | microstamp-api-gateway          | 8000 |
 | microstamp-authorization-server | 8001 |
 | microstamp-service-registry     | 8002 |
@@ -96,7 +108,7 @@ The MicroSTAMP architecture is based on independent **microservices**, each resp
 
 ## MicroSTAMP Microservices
 
-MicroSTAMP is composed of 8 core microservices: 3 services that handle the underlying architecture, and 5 STPA step services that each implement a specific step of the STPA technique (including one for each step 4 approach).
+MicroSTAMP is composed of 12 core microservices: 3 services that handle the underlying architecture, 5 STPA step services that each implement a specific step of the STPA technique (including one for each step 4 approach), and 4 CAST step services that each implement a specific step of the CAST technique. CAST Step 2 (Model the Safety Control Structure) reuses the STPA Step 2 microservice.
 
 For all microservices, you can access the specific source code by visiting each service's dedicated directory.
 
@@ -110,6 +122,10 @@ For all microservices, you can access the specific source code by visiting each 
 | **MicroSTAMP STPA Step 3**                   | Implements the **Identify Unsafe Control Actions** step, using context tables and rules.                                       | [STPA Step 3](https://github.com/Micro-STAMP/microstamp/tree/main/microstamp-step3)                         |
 | **MicroSTAMP STPA Step 4 (Handbook)**        | Implements the **Identify Loss Scenarios** step using the standard STPA Handbook Approach.                                     | [STPA Step 4 (Handbook)](https://github.com/Micro-STAMP/microstamp/tree/main/microstamp-step4)              |
 | **MicroSTAMP STPA Step 4 (Formal Approach)** | Implements the **Identify Loss Scenarios** step using the [Formal Approach](https://youtu.be/hp-KBjIBmrI?si=AqTFvtEHjV3ZX-Ra). | [STPA Step 4 (Formal Approach)](https://github.com/Micro-STAMP/microstamp/tree/main/microstamp-step4-new)   |
+| **MicroSTAMP CAST Step 1**                   | Implements the **Assemble Basic Information** step.                                                                            | [CAST Step 1](https://github.com/Micro-STAMP/microstamp/tree/main/microstamp-cast-step1)                    |
+| **MicroSTAMP CAST Step 3**                   | Implements the **Analyze Each Component in the Loss** step, identifying the contribution of each control action to the loss.   | [CAST Step 3](https://github.com/Micro-STAMP/microstamp/tree/main/microstamp-cast-step3)                    |
+| **MicroSTAMP CAST Step 4**                   | Implements the **Identify Control Structure Flaws** step (systemic factors).                                                   | [CAST Step 4](https://github.com/Micro-STAMP/microstamp/tree/main/microstamp-cast-step4)                    |
+| **MicroSTAMP CAST Step 5**                   | Implements the **Create an Improvement Program** step (recommendations).                                                       | [CAST Step 5](https://github.com/Micro-STAMP/microstamp/tree/main/microstamp-cast-step5)                    |
 
 Additionally, you can find the directory for the MicroSTAMP User Interface here: [MicroSTAMP UI](https://github.com/Micro-STAMP/microstamp/tree/main/microstamp-ui).
 
@@ -226,6 +242,12 @@ The user **guest** has some pre-stored STPA analyses and control structure from 
     </a>
     <a href="https://github.com/ThiagoFranco0202" target="_blank">
         <img src="https://img.shields.io/badge/Thiago Franco-f8efd4?style=for-the-badge&logo=Github&logoColor=f8efd4&labelColor=555555" alt="Thiago Franco">
+    </a>
+    <a href="https://github.com/NycolePaulino" target="_blank">
+        <img src="https://img.shields.io/badge/Nycole Paulino-f8efd4?style=for-the-badge&logo=Github&logoColor=f8efd4&labelColor=555555" alt="Nycole Paulino">
+    </a>
+    <a href="https://github.com/Gean-M" target="_blank">
+        <img src="https://img.shields.io/badge/Gean Marques-f8efd4?style=for-the-badge&logo=Github&logoColor=f8efd4&labelColor=555555" alt="Gean Marques">
     </a>
 </div>
 <br>
