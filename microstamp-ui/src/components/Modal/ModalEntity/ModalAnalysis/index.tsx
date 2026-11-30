@@ -1,5 +1,6 @@
 import Button from "@components/Button";
-import { Input, Textarea } from "@components/FormField";
+import { Input, InputFile, Textarea } from "@components/FormField";
+import { FileType } from "@components/FormField/InputFile/FileType";
 import {
     ModalButtons,
     ModalContainer,
@@ -18,6 +19,7 @@ const CAST_PREFIX_LENGTH = "[CAST] ".length;
 
 interface IAnalysisFormExt extends IAnalysisFormData {
     type?: "STPA" | "CAST";
+    image?: File | null;
 }
 
 interface ModalAnalysisProps extends ModalProps {
@@ -48,7 +50,8 @@ function ModalAnalysis({
         setAnalysisData({
             name: analysis?.name || "",
             description: analysis?.description || "",
-            type: analysis?.type || "STPA"
+            type: analysis?.type || "STPA",
+            image: null
         });
     }, [open, analysis?.id]);
 
@@ -69,7 +72,8 @@ function ModalAnalysis({
         setAnalysisData({
             name: analysis ? analysisData.name : "",
             description: analysis ? analysisData.description : "",
-            type: analysis ? analysisData.type : "STPA"
+            type: analysis ? analysisData.type : "STPA",
+            image: null
         });
         onClose();
     };
@@ -131,6 +135,14 @@ function ModalAnalysis({
                     required
                     maxLength={descriptionMaxLength}
                 />
+                {analysisData.type === "CAST" && (
+                    <InputFile
+                        label={analysis?.image ? "Replace Image (optional)" : "Image (optional)"}
+                        file={analysisData.image ?? null}
+                        onChangeFile={(file: File | null) => setAnalysisData({ ...analysisData, image: file })}
+                        fileType={FileType.Image}
+                    />
+                )}
             </ModalInputs>
             <ModalButtons>
                 <Button variant="dark" onClick={onClose} size="small" icon={ReturnIcon}>

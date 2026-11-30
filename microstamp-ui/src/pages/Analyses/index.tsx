@@ -1,13 +1,14 @@
 import { ModalAnalysis } from "@components/Modal/ModalEntity";
 import NoResultsMessage from "@components/NoResultsMessage";
 import { useAuth } from "@hooks/useAuth";
-import { createAnalysis, getAnalyses, deleteAnalysis, updateAnalysis } from "@http/Analyses";
+import { addAnalysisImage, createAnalysis, getAnalyses, deleteAnalysis, updateAnalysis } from "@http/Analyses";
 import { IAnalysisFormData, IAnalysisInsertDto, IAnalysisReadDto, IAnalysisUpdateDto } from "@interfaces/IAnalysis";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { BiPlus } from "react-icons/bi";
+import { useCastConfirm } from "@components/CastConfirm";
 import AnalysisCard from "./AnalysisCard";
 import AnalysisFilters from "./AnalysisFilters";
 import styles from "./Analyses.module.css"; 
@@ -28,7 +29,11 @@ function Analyses() {
     const queryClient = useQueryClient();
 
     const { mutateAsync: requestCreateAnalysis, isPending } = useMutation({
-        mutationFn: (analysis: IAnalysisInsertDto) => createAnalysis(analysis),
+        mutationFn: async ({ image, ...analysis }: IAnalysisInsertDto & { type?: string; image?: File | null }) => {
+            const created = await createAnalysis(analysis);
+            if (image) await addAnalysisImage(image, created.id);
+            return created;
+        },
         onSuccess: (data, variables) => {
             queryClient.invalidateQueries({ queryKey: ["user-analyses"] });
             toast.success("Analysis created successfully!");
@@ -48,8 +53,11 @@ function Analyses() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["user-analyses"] });
             toast.success("Analysis deleted successfully.");
-        }
+        },
+        onError: err => toast.error(err.message)
     });
+
+    const { confirmDelete, confirmDialog } = useCastConfirm();
 
     const handleCreateAnalysis = async (analysisData: any) => {
         if (!user) return; 
@@ -64,13 +72,16 @@ function Analyses() {
             userId: user.id 
         };
 
-        await requestCreateAnalysis({ ...analysis, type: analysisData.type } as any);
+        await requestCreateAnalysis({ ...analysis, type: analysisData.type, image: analysisData.image });
     };
 
     const [editingAnalysis, setEditingAnalysis] = useState<IAnalysisExt | null>(null);
 
     const { mutateAsync: requestUpdateAnalysis, isPending: isUpdating } = useMutation({
-        mutationFn: ({ id, dto }: { id: string; dto: IAnalysisUpdateDto }) => updateAnalysis(id, dto),
+        mutationFn: async ({ id, dto, image }: { id: string; dto: IAnalysisUpdateDto; image?: File | null }) => {
+            await updateAnalysis(id, dto);
+            if (image) await addAnalysisImage(image, id);
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["user-analyses"] });
             queryClient.invalidateQueries({ queryKey: ["analysis-display"] });
@@ -79,17 +90,17 @@ function Analyses() {
         onError: err => toast.error(err.message)
     });
 
-    const handleUpdateAnalysis = async (analysisData: IAnalysisFormData) => {
+    const handleUpdateAnalysis = async (analysisData: IAnalysisFormData & { image?: File | null }) => {
         if (!editingAnalysis) return;
         const description = editingAnalysis.type === "CAST"
             ? `[CAST] ${analysisData.description}`
             : analysisData.description;
-        await requestUpdateAnalysis({ id: editingAnalysis.id, dto: { name: analysisData.name, description } });
+        await requestUpdateAnalysis({ id: editingAnalysis.id, dto: { name: analysisData.name, description }, image: analysisData.image });
     };
 
-    const handleDelete = async (id: string) => {
-        if (window.confirm("Are you sure you want to delete this analysis?")) {
-            await requestDeleteAnalysis(id);
+    const handleDelete = async (analysis: IAnalysisExt) => {
+        if (await confirmDelete(`the analysis "${analysis.name}"`)) {
+            await requestDeleteAnalysis(analysis.id);
         }
     };
 
@@ -170,7 +181,7 @@ function Analyses() {
                                 }
                             }}
                             onEdit={() => setEditingAnalysis(analysis)}
-                            onDelete={() => handleDelete(analysis.id)}
+                            onDelete={() => handleDelete(analysis)}
                         />
                     ))}
                 </div>
@@ -187,7 +198,9 @@ function Analyses() {
                 btnText="Create"
             />
 
+            {/* key: a new modal per analysis, so it never renders the previous analysis' data */}
             <ModalAnalysis
+                key={editingAnalysis?.id ?? "closed"}
                 open={!!editingAnalysis}
                 onClose={() => setEditingAnalysis(null)}
                 onSubmit={handleUpdateAnalysis}
@@ -196,6 +209,8 @@ function Analyses() {
                 title="Update Analysis"
                 btnText="Update"
             />
+
+            {confirmDialog}
         </div>
     );
 }

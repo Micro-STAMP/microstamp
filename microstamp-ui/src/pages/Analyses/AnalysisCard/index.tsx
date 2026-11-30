@@ -1,5 +1,6 @@
 import { IAnalysisReadDto } from "@interfaces/IAnalysis";
 import { BiCalendar, BiEdit, BiTrash, BiImageAlt } from "react-icons/bi";
+import { formatDateBR } from "@services/date";
 import styles from "./AnalysisCard.module.css";
 
 interface AnalysisCardProps {
@@ -15,9 +16,17 @@ export default function AnalysisCard({ analysis, onOpen, onEdit, onDelete }: Ana
     return (
         <div className={styles.card} onClick={onOpen}>
             <div className={styles.imageContainer}>
-                <div className={styles.imagePlaceholder}>
-                    <BiImageAlt size={40} />
-                </div>
+                {analysis.image ? (
+                    <img
+                        className={styles.image}
+                        src={`data:image/png;base64,${analysis.image.base64}`}
+                        alt={analysis.name}
+                    />
+                ) : (
+                    <div className={styles.imagePlaceholder}>
+                        <BiImageAlt size={40} />
+                    </div>
+                )}
                 <span className={`${styles.badge} ${isSTPA ? styles.badgeSTPA : styles.badgeCAST}`}>
                     {isSTPA ? "STPA" : "CAST"}
                 </span>
@@ -30,7 +39,7 @@ export default function AnalysisCard({ analysis, onOpen, onEdit, onDelete }: Ana
                 <div className={styles.footer}>
                     <div className={styles.date}>
                         <BiCalendar size={14} />
-                        <span>Just now</span>
+                        <span>{analysis.creationDate ? formatDateBR(analysis.creationDate) : "—"}</span>
                     </div>
                     <div className={styles.actions}>
                         <button 
