@@ -39,7 +39,7 @@ Beyond step support, MicroSTAMP integrates a unified front-end to access all ser
     <figcaption><strong>Figure: MicroSTAMP architecture.</strong></figcaption>
 </figure>
 
-The MicroSTAMP architecture is based on independent **microservices**, each responsible for a specific part of the STPA technique or for supporting the system infrastructure. This design promotes scalability, reusability and easy integration with other STPA tools. Microservices communicate via REST through the API Gateway; each STPA step service manages its own data store to keep bounded contexts and improve modularity and traceability.
+The MicroSTAMP architecture is based on independent **microservices**, each responsible for a specific part of the STPA or CAST techniques or for supporting the system infrastructure. This design promotes scalability, reusability and easy integration with other STPA and CAST tools. Microservices communicate via REST through the API Gateway; each STPA and CAST step service manages its own data store to keep bounded contexts and improve modularity and traceability. The Step 2 service is shared by both techniques and models the control structure of both STPA and CAST analyses.
 
 **Key components**
 
