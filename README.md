@@ -210,8 +210,8 @@ The user **guest** also has a complete CAST analysis, **Healthcare Handbook Exam
 <p></p><br>
 
 <figure>
-  <img src="assets/images/page-with-all-analysis-user-guest.png" alt="Analysis Page">
-	<figcaption><strong>Figure: Pre-stored STPA analyses page from user guest.</strong></figcaption>
+  <img src="assets/images/page-with-stpa-and-cast-analyses-user-guest.png" alt="Analysis Page">
+	<figcaption><strong>Figure: Pre-stored STPA and CAST analyses page from user guest.</strong></figcaption>
 </figure>
 
 </details>
