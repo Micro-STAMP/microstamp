@@ -45,14 +45,14 @@ export default function CastLastUpdated({ analysisId }: Props) {
             >
                 <BiHistory size={16} />
                 {latest
-                    ? <>Última atualização: <strong>{formatDateBR(latest.timestamp)}</strong></>
-                    : 'Nenhuma atualização registrada'}
+                    ? <>Last updated: <strong>{formatDateBR(latest.timestamp)}</strong></>
+                    : 'No updates recorded'}
             </button>
 
             {open && entries && entries.length > 0 && (
                 <div className={styles.panel}>
                     <div className={styles.panelHeader}>
-                        <span>Histórico de alterações</span>
+                        <span>Change history</span>
                         <button type="button" className={styles.closeBtn} onClick={() => setOpen(false)}>
                             <BiX size={18} />
                         </button>

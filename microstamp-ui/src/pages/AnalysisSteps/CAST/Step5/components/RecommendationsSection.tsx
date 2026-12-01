@@ -77,6 +77,23 @@ export default function RecommendationsSection({ analysisId }: Props) {
         : [];
     const getSystemicFactor = (systemicFactorId: string) => systemicFactorOptions.find(f => f.id === systemicFactorId) ?? null;
 
+    const groupSystemicFactorsByCategory = (systemicFactorIds: string[] = []) => {
+        const groups = new Map<string, { key: string; label: string; descriptions: string[] }>();
+        for (const systemicFactorId of systemicFactorIds) {
+            const factor = getSystemicFactor(systemicFactorId);
+            const key = factor ? factor.categoryLabel : `removed-${systemicFactorId}`;
+            const group = groups.get(key) ?? { key, label: factor ? factor.categoryLabel : 'Removed', descriptions: [] };
+            group.descriptions.push(factor?.description ?? 'This Systemic Factor was deleted in Step 4. The link will be cleared when this recommendation is saved.');
+            groups.set(key, group);
+        }
+        return Array.from(groups.values()).map(group => ({
+            ...group,
+            tooltip: group.descriptions.length > 1
+                ? group.descriptions.map((description, index) => `${index + 1}. ${description}`).join(' ')
+                : group.descriptions[0]
+        }));
+    };
+
     const [modalOpen, setModalOpen] = useState(false);
     const [editingRecommendation, setEditingRecommendation] = useState<IRecommendationReadDto | null>(null);
 
@@ -217,12 +234,12 @@ export default function RecommendationsSection({ analysisId }: Props) {
                                                 tooltip={getCac(cacId)?.controlActionName ?? 'This CAC was deleted in Step 3. The link will be cleared when this recommendation is saved.'}
                                             />
                                         ))}
-                                        {recommendation.systemicFactorIds?.map(systemicFactorId => (
+                                        {groupSystemicFactorsByCategory(recommendation.systemicFactorIds).map(group => (
                                             <LinkBadge
-                                                key={systemicFactorId}
+                                                key={group.key}
                                                 icon={<BiLinkAlt size={12} />}
-                                                code={getSystemicFactor(systemicFactorId)?.categoryLabel ?? 'Removed'}
-                                                tooltip={getSystemicFactor(systemicFactorId)?.description ?? 'This Systemic Factor was deleted in Step 4. The link will be cleared when this recommendation is saved.'}
+                                                code={group.label}
+                                                tooltip={group.tooltip}
                                             />
                                         ))}
                                     </div>

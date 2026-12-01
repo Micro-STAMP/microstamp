@@ -19,7 +19,7 @@ export default function CastCreatedAt({ analysisId }: Props) {
 
     return (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--color-light-gray)', fontSize: '13px' }}>
-            <BiCalendar size={14} /> Criado em: <strong style={{ color: 'var(--color-white)', fontWeight: 600 }}>{formatDateBR(analysis.creationDate)}</strong>
+            <BiCalendar size={14} /> Created on:<strong style={{ color: 'var(--color-white)', fontWeight: 600 }}>{formatDateBR(analysis.creationDate)}</strong>
         </span>
     );
 }
