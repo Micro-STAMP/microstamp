@@ -198,8 +198,9 @@ Once MicroSTAMP is running, you can explore the application using a pre-configur
 <details>
 <summary><strong>Exploring MicroSTAMP with the Guest User</strong></summary>
 
-We created a user with some example analyses to provide a global picture of how MicroSTAMP supports STPA.
+We created a user with some example analyses to provide a global picture of how MicroSTAMP supports STPA and CAST.
 The user **guest** has some pre-stored STPA analyses and control structure from Step 2 of STPA.
+The user **guest** also has a complete CAST analysis, **Healthcare Handbook Example**, based on the healthcare example from the CAST Handbook: the death of a patient after a heart transplant surgery. It covers all five CAST steps, from the basic information and the safety control structure to the control action contributions, the control structure flaws (systemic factors) and the improvement program (recommendations). 
 
 <figure>
   <img src="assets/images/login-form-guest-user.png" alt="Login Form Page">
