@@ -39,18 +39,18 @@
     font-size: 1.2rem;
     font-weight: 700;
     letter-spacing: 0.05em;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .badgeSTPA {
-    background-color: rgba(59, 130, 246, 0.2);
-    color: #93c5fd;
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    background-color: #2563eb;
+    border: 1px solid #1d4ed8;
 }
 
 .badgeCAST {
-    background-color: rgba(249, 115, 22, 0.2);
-    color: #fdba74;
-    border: 1px solid rgba(249, 115, 22, 0.3);
+    background-color: #c2410c;
+    border: 1px solid #9a3412;
 }
 
 .content {
