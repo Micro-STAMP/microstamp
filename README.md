@@ -200,7 +200,11 @@ Once MicroSTAMP is running, you can explore the application using a pre-configur
 
 We created a user with some example analyses to provide a global picture of how MicroSTAMP supports STPA and CAST.
 The user **guest** has some pre-stored STPA analyses and control structure from Step 2 of STPA.
-The user **guest** also has a complete CAST analysis, **Healthcare Handbook Example**, based on the healthcare example from the CAST Handbook: the death of a patient after a heart transplant surgery. It covers all five CAST steps, from the basic information and the safety control structure to the control action contributions, the control structure flaws (systemic factors) and the improvement program (recommendations). 
+The user **guest** also has two CAST analyses based on examples from the CAST Handbook:
+- **Healthcare Handbook Example**: the death of a patient after a heart transplant surgery.
+- **Shell Moerdijk Explosion**: the explosion of a chemical reactor and the fire at the Shell Moerdijk plant in the Netherlands, on June 3, 2014.
+
+Both cover all five CAST steps, from the basic information and the safety control structure to the control action contributions, the control structure flaws (systemic factors) and the improvement program (recommendations). 
 
 <figure>
   <img src="assets/images/login-form-guest-user.png" alt="Login Form Page">
